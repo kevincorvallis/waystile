@@ -2,6 +2,8 @@ module finicky
 
 go 1.25.0
 
+toolchain go1.27.4
+
 require (
 	al.essio.dev/pkg/shellescape v1.6.0
 	github.com/Masterminds/semver v1.5.0
