@@ -36,7 +36,7 @@ The optional Actions companion adds Shortcuts actions, a Safari extension, a Sha
 brew install --cask kevincorvallis/tap/waystile-actions
 ```
 
-The [Homebrew tap](https://github.com/kevincorvallis/homebrew-tap) uses this project's release downloads and checksums. Both casks currently install the signed, notarized `0.1.0-beta.2` release. Use `brew upgrade --cask kevincorvallis/tap/waystile` to install later router releases when the tap adds them.
+The [Homebrew tap](https://github.com/kevincorvallis/homebrew-tap) uses this project's release downloads and checksums. Use `brew info` to check the version each cask supplies. Use `brew upgrade --cask kevincorvallis/tap/waystile` to install later router releases when the tap adds them.
 
 You can also download Waystile from [Releases](https://github.com/kevincorvallis/waystile/releases). Each release states its signing status. The app is not currently distributed through the Mac App Store. Development and ad hoc builds are not notarized public releases.
 
@@ -71,7 +71,7 @@ The **Sync** panel uses your iCloud Drive to share visual routing settings. Each
 
 ## Build from source
 
-Requires macOS 13+, Xcode command-line tools, Go 1.24 or later, Node.js 22 or later, and npm. Full Xcode and XcodeGen are additionally required for the native companion.
+Requires macOS 13+, Xcode command-line tools, Go 1.25 or later, Node.js 22 or later, and npm. Full Xcode and XcodeGen are additionally required for the native companion.
 
 ```sh
 git clone https://github.com/kevincorvallis/waystile.git
@@ -83,7 +83,7 @@ BUILD_UNIVERSAL=1 ./scripts/build-fork.sh
 
 The router is written to `apps/finicky/build/Waystile.app`. The internal executable remains `Contents/MacOS/Finicky` for compatibility. Browser extension archives are written to `apps/browser-addon/build/chrome.zip` and `firefox.zip`.
 
-The build commands above do not install the app or change the default browser. Local router builds use ad hoc signatures. Set `RELEASE_VERSION=0.1.0-beta.2` when building this beta to embed its prerelease version. See the release script and release notes for distribution signing requirements. The separate `scripts/publish-update.sh` workflow installs locally and publishes to your iCloud Drive; use it only when you intend those changes.
+The build commands above do not install the app or change the default browser. Local router builds use ad hoc signatures. Set `RELEASE_VERSION=0.1.0-beta.3` when building this beta to embed its prerelease version. See the release script and release notes for distribution signing requirements. The separate `scripts/publish-update.sh` workflow installs locally and publishes to your iCloud Drive; use it only when you intend those changes.
 
 To build the optional native companion too, use `./scripts/build-fork.sh --integrations` and follow the [companion signing instructions](apps/integrations/README.md).
 

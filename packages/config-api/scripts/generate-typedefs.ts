@@ -1,11 +1,30 @@
 import fs from "fs";
-import { ZodToTypescript } from "@duplojs/zod-to-typescript";
-import { ConfigSchema } from "../src/configSchema.ts";
+import ts from "typescript";
+import { createAuxiliaryTypeStore, createTypeAlias, printNode, zodToTs, type TypeOverrideMap } from "zod-to-ts";
+import { ConfigSchema, typeSchemas } from "../src/configSchema.ts";
 
-const tsType = ZodToTypescript.convert(ConfigSchema, {
-  name: "FinickyConfig",
-  export: true,
-});
+function typeNode(source: string): ts.TypeNode {
+  const parsed = ts.createSourceFile("types.ts", `type Value = ${source};`, ts.ScriptTarget.Latest);
+  return (parsed.statements[0] as ts.TypeAliasDeclaration).type;
+}
+
+const overrides: TypeOverrideMap = new Map();
+overrides.set(typeSchemas.NativeUrlSchema, () => typeNode("URL"));
+overrides.set(typeSchemas.RegexpSchema, () => typeNode("RegExp"));
+overrides.set(typeSchemas.UrlTransformerSchema, () => typeNode("(url: URL, options: OpenUrlOptions) => string | URL"));
+overrides.set(typeSchemas.UrlMatcherFunctionSchema, () => typeNode("(url: URL, options: OpenUrlOptions) => boolean"));
+overrides.set(typeSchemas.BrowserResolverSchema, () => typeNode("(url: URL, options: OpenUrlOptions) => string | BrowserConfig"));
+const auxiliaryTypeStore = createAuxiliaryTypeStore();
+const options = { auxiliaryTypeStore, overrides };
+const aliases = [
+  ["OpenUrlOptions", typeSchemas.OpenUrlOptionsSchema],
+  ["BrowserConfig", typeSchemas.BrowserConfigSchema],
+  ["FinickyConfig", ConfigSchema],
+] as const;
+const tsType = aliases.map(([name, schema]) => {
+  const { node } = zodToTs(schema, options);
+  return `export ${printNode(createTypeAlias(node, name))}`;
+}).join("\n\n");
 
 // TODO: Generate the FinickyUtils interface automatically
 const output = `
@@ -37,7 +56,8 @@ declare global {
     const finicky: FinickyUtils
 }
 
-export ${tsType}
+${tsType}
 `;
 
+fs.mkdirSync("./dist", { recursive: true });
 fs.writeFileSync("./dist/finicky.d.ts", output, "utf-8");

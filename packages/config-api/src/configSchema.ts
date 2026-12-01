@@ -1,29 +1,7 @@
-import { z, ZodType } from "zod";
+import { z } from "zod";
 
-/**
- *  Define a default implementation of the identifier and overrideTypeNode methods for ZodType if it doesn't exist
- *  It is defined by @duplojs/zod-to-typescript and used to generate the type definitions, but
- *  it is not available in the zod library itself.
- */
-ZodType.prototype.identifier ??= function () {
-  return this;
-};
-
-ZodType.prototype.overrideTypeNode ??= function () {
-  return this;
-};
-
-const NativeUrlSchema = z
-  .instanceof(URL)
-  .overrideTypeNode((ts) =>
-    ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("URL"))
-  );
-
-const RegexpSchema = z
-  .instanceof(RegExp)
-  .overrideTypeNode((ts) =>
-    ts.factory.createTypeReferenceNode(ts.factory.createIdentifier("RegExp"))
-  );
+const NativeUrlSchema = z.instanceof(URL);
+const RegexpSchema = z.instanceof(RegExp);
 
 // ===== Process & URL Options =====
 const ProcessInfoSchema = z
@@ -32,8 +10,7 @@ const ProcessInfoSchema = z
     bundleId: z.string(),
     path: z.string(),
     windowTitle: z.string().optional(),
-  })
-  .identifier("ProcessInfo");
+  });
 
 export type ProcessInfo = z.infer<typeof ProcessInfoSchema>;
 
@@ -41,31 +18,28 @@ const OpenUrlOptionsSchema = z
   .object({
     opener: ProcessInfoSchema.nullable(),
     originalUrl: NativeUrlSchema.optional(),
-  })
-  .identifier("OpenUrlOptions");
+  });
 
 export type OpenUrlOptions = z.infer<typeof OpenUrlOptionsSchema>;
 
 // ===== URL Schemas =====
 
-const UrlTransformerSchema = z
-  .function(z.tuple([NativeUrlSchema, OpenUrlOptionsSchema]))
-  .returns(z.union([z.string(), NativeUrlSchema]))
-  .identifier("UrlTransformer");
+const UrlTransformerSchema = z.custom<(url: URL, options: OpenUrlOptions) => string | URL>(
+  (value) => typeof value === "function",
+  "Expected a URL transform function"
+);
 
 const UrlTransformSpecificationSchema = z
-  .union([z.string(), NativeUrlSchema, UrlTransformerSchema])
-  .identifier("UrlTransformSpecification");
+  .union([z.string(), NativeUrlSchema, UrlTransformerSchema]);
 
 // ===== Matcher Schemas =====
-const UrlMatcherFunctionSchema = z
-  .function(z.tuple([NativeUrlSchema, OpenUrlOptionsSchema]))
-  .returns(z.boolean())
-  .identifier("UrlMatcherFunction");
+const UrlMatcherFunctionSchema = z.custom<(url: URL, options: OpenUrlOptions) => boolean>(
+  (value) => typeof value === "function",
+  "Expected a URL matcher function"
+);
 
 const UrlMatcherSchema = z
-  .union([z.string(), RegexpSchema, UrlMatcherFunctionSchema])
-  .identifier("UrlMatcher");
+  .union([z.string(), RegexpSchema, UrlMatcherFunctionSchema]);
 
 const UrlMatcherPatternSchema = z.union([
   UrlMatcherSchema,
@@ -95,7 +69,6 @@ const BrowserConfigSchema = z
     private: z.boolean().optional(),
     newWindow: z.boolean().optional(),
   })
-  .identifier("BrowserConfig")
   .describe("A browser or app to open for urls");
 
 export const BrowserConfigStrictSchema = z.object({
@@ -112,14 +85,13 @@ export const BrowserConfigStrictSchema = z.object({
   url: z.string(),
 });
 
-const BrowserResolverSchema = z
-  .function(z.tuple([NativeUrlSchema, OpenUrlOptionsSchema]))
-  .returns(z.union([z.string(), BrowserConfigSchema]))
-  .identifier("BrowserResolver");
+const BrowserResolverSchema = z.custom<(url: URL, options: OpenUrlOptions) => string | BrowserConfig>(
+  (value) => typeof value === "function",
+  "Expected a browser resolver function"
+);
 
 export const BrowserSpecificationSchema = z
-  .union([z.null(), z.string(), BrowserConfigSchema, BrowserResolverSchema])
-  .identifier("BrowserSpecification");
+  .union([z.null(), z.string(), BrowserConfigSchema, BrowserResolverSchema]);
 
 // ===== Rule Schemas =====
 const RewriteRuleSchema = z
@@ -129,8 +101,7 @@ const RewriteRuleSchema = z
   })
   .describe(
     "A rewrite rule contains a matcher and a url. If the matcher matches when opening a url, the url will be rewritten to the returnedurl in the rewrite rule."
-  )
-  .identifier("UrlRewriteRule");
+  );
 
 const HandlerRuleSchema = z
   .object({
@@ -144,8 +115,7 @@ const HandlerRuleSchema = z
   })
   .describe(
     "A handler contains a matcher and a browser. If the matcher matches when opening a url, the browser in the handler will be opened."
-  )
-  .identifier("BrowserHandler");
+  );
 
 // ===== Configuration Schemas =====
 const ConfigOptionsSchema = z
@@ -156,8 +126,7 @@ const ConfigOptionsSchema = z
     checkForUpdates: z.boolean().optional().describe("Check for updates"),
     keepRunning: z.boolean().optional().describe("Keep the app running"),
     hideIcon: z.boolean().optional().describe("Hide the app icon")
-  })
-  .identifier("ConfigOptions");
+  });
 
 /**
  * @internal - don't export this schema as a type
@@ -221,3 +190,9 @@ export type HandlerRule = z.infer<typeof HandlerRuleSchema>;
 
 export type ConfigOptions = z.infer<typeof ConfigOptionsSchema>;
 export type Config = z.infer<typeof ConfigSchema>;
+
+// Type generation uses explicit overrides for native objects and callbacks.
+export const typeSchemas = {
+  NativeUrlSchema, RegexpSchema, UrlTransformerSchema, UrlMatcherFunctionSchema,
+  BrowserResolverSchema, OpenUrlOptionsSchema, BrowserConfigSchema,
+};
