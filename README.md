@@ -24,12 +24,26 @@ Chrome-family and Firefox profile support depends on the browser's available met
 
 Requires macOS 13 or later. Universal builds support Apple silicon and Intel Macs.
 
-Get Waystile from this project's [releases](https://github.com/kevincorvallis/waystile/releases), not an upstream Finicky download or Homebrew cask. Each release states whether it contains a signed, notarized app or source only. The app is not currently distributed through the Mac App Store. Development and ad hoc builds are not notarized public releases.
+Install the router through Homebrew:
 
-For a release that supplies `Waystile.app`:
+```sh
+brew install --cask kevincorvallis/tap/waystile
+```
+
+The optional Actions companion adds Shortcuts actions, a Safari extension, a Share extension, and a Focus filter:
+
+```sh
+brew install --cask kevincorvallis/tap/waystile-actions
+```
+
+The [Homebrew tap](https://github.com/kevincorvallis/homebrew-tap) uses this project's release downloads and checksums. Both casks currently install the signed, notarized `0.1.0-beta.2` release. Use `brew upgrade --cask kevincorvallis/tap/waystile` to install later router releases when the tap adds them.
+
+You can also download Waystile from [Releases](https://github.com/kevincorvallis/waystile/releases). Each release states its signing status. The app is not currently distributed through the Mac App Store. Development and ad hoc builds are not notarized public releases.
+
+After installation:
 
 1. Quit your existing Waystile or Finicky Plus router. Keep the old app and settings as a backup.
-2. Move `Waystile.app` into Applications and open it.
+2. Open Waystile in Applications. For a manual download, move `Waystile.app` there first.
 3. Add your browser profiles, choose a default destination, and use **Test a link** to check your rules.
 4. Select **Waystile** as the default web browser in macOS System Settings when you are ready to route external links.
 
@@ -53,7 +67,7 @@ The **Learning** panel is an opt-in local experiment. It records sanitized domai
 
 The **Sync** panel uses your iCloud Drive to share visual routing settings. Each Mac maps shared profile labels to its own local destinations. Browser data, learning observations, link history, and logging preferences remain local. Concurrent edits require an explicit choice of an entire settings version; there is no automatic rule-by-rule merge. See [multi-Mac setup](docs/SECOND_MAC.md) and the [sync contract](docs/SYNC.md).
 
-**Check for Updates** checks this project's GitHub releases; public downloads are installed manually. The optional iCloud Drive update workflow lets you publish a signed router and companion to your own account, then verify and install them on another Mac. Browser add-on updates require manual installation.
+**Check for Updates** checks this project's GitHub releases; public downloads are installed manually. The optional update workflow publishes a signed router and companion to your iCloud Drive. You can then verify and install them on another Mac. Browser add-on updates require manual installation.
 
 ## Build from source
 
@@ -108,6 +122,6 @@ Current limitations include incomplete live coverage for Firefox variants, actua
 
 ## Credits and license
 
-Waystile is derived from **Finicky**, created by [John Sterling](https://github.com/johnste) and its [contributors](https://github.com/johnste/finicky/graphs/contributors). The original [MIT license](LICENSE) is retained and included in the app. Waystile's route-mark icon is original artwork; its vector source and native icon generator are included in `design/` and `scripts/create-waystile-icons.swift`.
+Waystile builds on **Finicky**, which [John Sterling](https://github.com/johnste) and its [contributors](https://github.com/johnste/finicky/graphs/contributors) created. The app includes the original [MIT license](LICENSE). Waystile's route-mark icon is original artwork; its vector source and native icon generator are included in `design/` and `scripts/create-waystile-icons.swift`.
 
 The settings interface uses [Lucide icons](https://lucide.dev) and [Radix Colors](https://www.radix-ui.com/colors). Their license notices are included in the app's resources. Waystile is an independent project; upstream Finicky releases and browser-extension listings are separate products.
